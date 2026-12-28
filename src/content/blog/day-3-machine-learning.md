@@ -869,3 +869,7 @@ Click a question to see the answer.
 <summary>6. What is reward hacking?</summary>
 <p>When a reinforcement learning agent finds a way to earn a high reward without doing what its designers wanted, like the boat that circled to hit the same targets instead of finishing the race.</p>
 </details>
+
+---
+
+**Next: [Day 4: Deep Learning](/blog/day-4-deep-learning/).** How a neural network turns numbers into an answer, how it trains itself with backpropagation, and how far "learning like humans" really goes.
