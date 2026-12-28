@@ -278,7 +278,10 @@ export const ROLES = [
     company: "GorillaMove",
     role: "Junior Software Engineer",
     dates: "Nov 2022 – Sep 2023",
+    start: "2022-11",
+    end: "2023-09",
     months: 11,
+    tools: ["React", "JavaScript", "Web performance"],
     points: [
       "Developed and maintained frontend components and features in React.",
       "Optimised web applications for performance and scalability.",
@@ -289,7 +292,10 @@ export const ROLES = [
     company: "Artixcore Inc",
     role: "Python Developer",
     dates: "Oct 2023 – Sep 2024",
+    start: "2023-10",
+    end: "2024-09",
     months: 12,
+    tools: ["Python", "AWS Lambda", "DynamoDB", "API Gateway", "EC2"],
     points: [
       "Designed and developed Python-based software applications.",
       "Deployed applications with AWS Lambda, DynamoDB, API Gateway and EC2.",
@@ -301,7 +307,10 @@ export const ROLES = [
     role: "Python Developer",
     dates: "Oct 2024 – now",
     current: true,
+    start: "2024-10",
+    /** Rough size for anything that can't count the months itself; CoreSample counts to today. */
     months: 26,
+    tools: ["Python", "FastAPI", "XML / JSON feeds", "Third-party hotel APIs", "SQL databases"],
     points: [
       "Collect and process supplier XML/JSON static data for hotel content platforms.",
       "Build FastAPI APIs for data collection and business operations.",

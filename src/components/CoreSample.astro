@@ -2,16 +2,58 @@
 /**
  * The career as a drill core lying on its side: one band per role, its width proportional to
  * time, the newest at the drill head, and education as the rounded end at the bottom of the
- * hole. Tapping a band lifts it and shows that role (or the education) below.
+ * hole. Tapping a band lifts it and shows that role (or the education) below: what was done,
+ * the tools found in that layer, and buttons to step to the layer above or below.
+ * A strip under the core counts the whole sample. Durations are counted to the day the site
+ * is built (it rebuilds every few hours), so they never go stale.
  * Without JS everything is listed below the core.
  */
+import { getCollection } from "astro:content";
 import { EDUCATION_LIST, ROLES } from "../lib/data";
 
-const total = ROLES.reduce((sum, r) => sum + r.months, 0);
+const now = new Date();
+/** Months from "YYYY-MM" to "YYYY-MM" (or to this month), counting both ends. */
+const monthsBetween = (start: string, end?: string) => {
+  const [sy, sm] = start.split("-").map(Number);
+  const [ey, em] = end ? end.split("-").map(Number) : [now.getFullYear(), now.getMonth() + 1];
+  return (ey - sy) * 12 + (em - sm) + 1;
+};
+const spell = (m: number) => {
+  const y = Math.floor(m / 12);
+  const r = m % 12;
+  const parts = [y ? `${y} ${y === 1 ? "yr" : "yrs"}` : "", r ? `${r} mo` : ""].filter(Boolean);
+  return parts.join(" ") || "1 mo";
+};
+
+const roles = ROLES.map((r) => ({ ...r, len: monthsBetween(r.start, "end" in r ? r.end : undefined) }));
+const total = roles.reduce((sum, r) => sum + r.len, 0);
 const hatches = ["hatch-earth", "hatch-gravel", "hatch-ochre"];
-const current = ROLES.find((r) => r.current) ?? ROLES[ROLES.length - 1];
-// Year ticks along the scale, from Nov 2022: January of each later year.
-const ticks = [2024, 2025, 2026].map((year) => ({ year, at: ((year - 2023) * 12 + 2) / total }));
+const current = roles.find((r) => r.current) ?? roles[roles.length - 1];
+const projectCount = (await getCollection("projects")).length;
+const fieldMonths = monthsBetween(roles[0].start);
+const years = Math.floor(fieldMonths / 12);
+
+// Year ticks along the scale: January of each year after the first role started.
+const firstYear = Number(roles[0].start.slice(0, 4));
+const firstMonth = Number(roles[0].start.slice(5, 7));
+const ticks = Array.from({ length: now.getFullYear() - firstYear }, (_, k) => firstYear + 1 + k)
+  .map((year) => ({ year, at: ((year - firstYear) * 12 - (firstMonth - 1)) / total }))
+  .filter((t) => t.at > 0.06 && t.at < 0.94);
+
+const stats = [
+  { value: spell(fieldMonths), label: "In the field, since Nov 2022", short: "In the field" },
+  { value: String(roles.length), label: roles.length === 1 ? "Company" : "Companies", short: roles.length === 1 ? "Company" : "Companies" },
+  { value: spell(current.len), label: `At ${current.company}, and counting`, short: "Current role" },
+  { value: String(projectCount), label: "Projects on this site", short: "Projects" },
+];
+
+// Bottom of the hole to the drill head: education first, the current role last.
+const layers = ["education", ...roles.map((r) => r.id)];
+const layerName = (id: string) => (id === "education" ? "Education" : (roles.find((r) => r.id === id)?.company ?? id));
+const neighbours = (id: string) => {
+  const i = layers.indexOf(id);
+  return { below: layers[i - 1], above: layers[i + 1] };
+};
 ---
 
 <div data-core>
@@ -20,56 +62,108 @@ const ticks = [2024, 2025, 2026].map((year) => ({ year, at: ((year - 2023) * 12 
       <span class="mono" aria-hidden="true">Edu</span>
     </button>
     {
-      ROLES.map((role, i) => (
+      roles.map((role, i) => (
         <button
           type="button"
           class:list={["band", hatches[i % hatches.length]]}
-          style={`--months: ${role.months}`}
+          style={`--months: ${role.len}`}
           data-role={role.id}
           aria-pressed={role === current ? "true" : "false"}
           aria-controls={`role-${role.id}`}
         >
           <span class="sign">{role.company}</span>
+          <span class="band-role">{role.role}</span>
           <span class="mono">{role.dates}</span>
+          <span class="band-len mono">{spell(role.len)}</span>
         </button>
       ))
     }
-    <div class="core-drill mono" aria-hidden="true"><span>Drilling</span></div>
+    <div class="core-drill mono" aria-hidden="true">
+      <svg class="core-bit" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="20" cy="20" r="14" />
+        <circle cx="20" cy="20" r="4" />
+        <path d="M20 2v8M20 30v8M2 20h8M30 20h8M7 7l6 6M27 27l6 6M7 33l6-6M27 13l6-6" />
+      </svg>
+      <span>Drilling</span>
+    </div>
   </div>
   <div class="core-scale mono" aria-hidden="true">
     <span style="left: 0">Nov 2022</span>
     {ticks.map(({ year, at }) => <span style={`left: ${(at * 100).toFixed(2)}%`}>{year}</span>)}
     <span style="right: 0; border-left: 0; border-right: 1px solid var(--ink); padding: 0 4px 0 0">Now</span>
-    <span class="span-label">4 years</span>
+    <span class="span-label">{years} {years === 1 ? "year" : "years"} of strata</span>
   </div>
+
+  <dl class="core-stats">
+    {
+      stats.map((s) => (
+        <div>
+          <dt class="mono pencil">
+            <span class="stat-long">{s.label}</span>
+            <span class="stat-short">{s.short}</span>
+          </dt>
+          <dd class="sign">{s.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
 
   <div class="roles" aria-live="polite">
     {
-      ROLES.slice()
+      roles
+        .slice()
         .reverse()
-        .map((role) => (
-          <article class:list={["role", { "is-shown": role === current }]} id={`role-${role.id}`}>
-            <div class="role-head">
-              <span class="mono pencil">{role.current ? "Current role" : "Earlier role"}</span>
-              <h3 class="sign">{role.company}</h3>
-              <span>{role.role}</span>
-              <span class="mono pencil">{role.dates}</span>
-            </div>
-            <ul>
-              {role.points.map((point) => (
-                <li>{point}</li>
-              ))}
-            </ul>
-          </article>
-        ))
+        .map((role) => {
+          const { below, above } = neighbours(role.id);
+          return (
+            <article class:list={["role", { "is-shown": role === current }]} id={`role-${role.id}`}>
+              <div class="role-head">
+                <span class="mono pencil">{role.current ? "Current role" : "Earlier role"}</span>
+                <h3 class="sign">{role.company}</h3>
+                <span>{role.role}</span>
+                <span class="mono pencil">{role.dates}</span>
+                <span class="role-thick mono" style={`--share: ${((role.len / total) * 100).toFixed(1)}%`}>
+                  <i aria-hidden="true" />
+                  {spell(role.len)} of the core
+                </span>
+              </div>
+              <ul class="role-points">
+                {role.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+              <aside class="role-found">
+                <span class="mono pencil">Found in this layer</span>
+                <ul class="tags mono" role="list">
+                  {role.tools.map((t) => (
+                    <li>{t}</li>
+                  ))}
+                </ul>
+                <div class="role-nav">
+                  {below && (
+                    <button type="button" class="role-step mono" data-go={below}>
+                      ↓ {layerName(below)}
+                    </button>
+                  )}
+                  {above && (
+                    <button type="button" class="role-step mono" data-go={above}>
+                      ↑ {layerName(above)}
+                    </button>
+                  )}
+                </div>
+              </aside>
+            </article>
+          );
+        })
     }
     <article class="role" id="role-education">
       <div class="role-head">
         <span class="mono pencil">Before the strata</span>
         <h3 class="sign">Education</h3>
         <span>Computer Science and Engineering</span>
+        <span class="mono pencil">The bottom of the hole</span>
       </div>
-      <ul>
+      <ul class="role-points role-points--edu">
         {
           EDUCATION_LIST.map((e) => (
             <li>
@@ -81,6 +175,13 @@ const ticks = [2024, 2025, 2026].map((year) => ({ year, at: ((year - 2023) * 12 
           ))
         }
       </ul>
+      <aside class="role-found">
+        <span class="mono pencil">Where it led</span>
+        <p class="role-found-note">From CSE into a first frontend role in Nov 2022, then Python and the backend.</p>
+        <div class="role-nav">
+          <button type="button" class="role-step mono" data-go={layers[1]}>↑ {layerName(layers[1])}</button>
+        </div>
+      </aside>
     </article>
   </div>
 </div>
@@ -89,11 +190,17 @@ const ticks = [2024, 2025, 2026].map((year) => ({ year, at: ((year - 2023) * 12 
   for (const core of document.querySelectorAll<HTMLElement>("[data-core]")) {
     const bands = [...core.querySelectorAll<HTMLButtonElement>("button[data-role]")];
     const roles = [...core.querySelectorAll<HTMLElement>(".role")];
+    const show = (id: string, focus = false) => {
+      bands.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.role === id)));
+      roles.forEach((r) => r.classList.toggle("is-shown", r.id === `role-${id}`));
+      if (focus) core.querySelector<HTMLButtonElement>(`#role-${id} .role-step`)?.focus({ preventScroll: true });
+    };
     core.addEventListener("click", (event) => {
-      const band = (event.target as Element).closest<HTMLButtonElement>("button[data-role]");
-      if (!band) return;
-      bands.forEach((b) => b.setAttribute("aria-pressed", String(b === band)));
-      roles.forEach((r) => r.classList.toggle("is-shown", r.id === `role-${band.dataset.role}`));
+      const target = event.target as Element;
+      const band = target.closest<HTMLButtonElement>("button[data-role]");
+      const step = target.closest<HTMLButtonElement>("button[data-go]");
+      if (band) show(band.dataset.role ?? "");
+      else if (step) show(step.dataset.go ?? "", true);
     });
   }
 </script>
