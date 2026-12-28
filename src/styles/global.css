@@ -9252,8 +9252,11 @@ button.pipe-tile:hover {
    ========================================================================== */
 .snake-contact {
   --card-w: calc(196px * var(--s));
-  position: absolute;
-  z-index: 2;
+  /* Stays at the top right while the page scrolls; below the elevator panel (20). */
+  position: fixed;
+  z-index: 15;
+  transform-origin: 100% 0;
+  transition: scale var(--scene) var(--ease), translate var(--scene) var(--ease);
   top: calc(4px * var(--s));
   /* The branch's right end tucks in behind the elevator panel. */
   right: calc(var(--panel) - calc(24px * var(--s)));
@@ -9347,6 +9350,18 @@ button.pipe-tile:hover {
   gap: calc(5px * var(--s));
   font-size: 0.5625rem;
   color: var(--signal-text);
+}
+
+/* Once the page title has scrolled away, it hangs a little smaller and higher. */
+.snake-contact.is-compact {
+  scale: 0.8;
+  translate: 0 calc(-8px * var(--s));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snake-contact {
+    transition: none;
+  }
 }
 
 /* Each leaf turns on its own stem, where it meets the twig. */

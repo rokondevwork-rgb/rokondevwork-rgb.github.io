@@ -4,7 +4,8 @@
  * is coiled around it, and a "Contact me" card hangs from its mouth on a string. The card is a
  * real mail link. It sways, the leaves move on their stems and the tongue flicks; on hover or
  * focus the card stops and lifts. Nothing moves for people who prefer reduced motion.
- * The drawing is in SVG units (viewBox -20 -10 520 150); the snake's mouth is at (244, 102).
+ * It stays fixed at the top right while the page scrolls, a little smaller once the page title
+ * has gone by. The drawing is in SVG units (viewBox -20 -10 520 150); the snake's mouth is at (244, 102).
  */
 import { CONTACT } from "../consts";
 import Icon from "./Icon.astro";
@@ -12,7 +13,7 @@ import Icon from "./Icon.astro";
 const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent("Hello Rokon")}`;
 ---
 
-<div class="snake-contact">
+<div class="snake-contact" data-snake-contact>
   <svg class="snake-contact-art" viewBox="-20 -10 520 150" aria-hidden="true" focusable="false">
 <defs>
 <pattern id="sc-scales" width="5" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 Q2.5 0.4 5 4" fill="none" stroke="#163754" stroke-opacity=".42" stroke-width=".6" /></pattern>
@@ -59,3 +60,12 @@ const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent("Hello Roko
     </a>
   </div>
 </div>
+
+<script>
+  // Smaller once the page title has scrolled out of view; full size again at the top.
+  const hanger = document.querySelector<HTMLElement>("[data-snake-contact]");
+  const title = document.querySelector<HTMLElement>(".sheet-title");
+  if (hanger && title) {
+    new IntersectionObserver(([entry]) => hanger.classList.toggle("is-compact", !entry.isIntersecting)).observe(title);
+  }
+</script>
