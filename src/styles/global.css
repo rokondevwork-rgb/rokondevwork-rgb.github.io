@@ -9246,3 +9246,214 @@ button.pipe-tile:hover {
     gap: 4px;
   }
 }
+
+/* ==========================================================================
+   About: the snake on the branch holds the "Contact me" card
+   ========================================================================== */
+.snake-contact {
+  --card-w: calc(196px * var(--s));
+  position: absolute;
+  z-index: 2;
+  top: calc(4px * var(--s));
+  /* The branch's right end tucks in behind the elevator panel. */
+  right: calc(var(--panel) - calc(24px * var(--s)));
+  width: calc(600px * var(--s));
+  max-width: none;
+  pointer-events: none;
+}
+
+.snake-contact-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Hangs from the snake's mouth: (244 + 20) / 520 across, (102 + 10) / 150 down. */
+.snake-contact-swing {
+  position: absolute;
+  left: 50.78%;
+  top: 74.6%;
+  width: var(--card-w);
+  margin-left: calc(var(--card-w) / -2);
+  transform-origin: 50% 0;
+  pointer-events: auto;
+}
+
+.snake-contact-string {
+  display: block;
+  width: 1.5px;
+  height: calc(16px * var(--s));
+  margin: 0 auto;
+  background: var(--ink);
+}
+
+.snake-contact-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: calc(4px * var(--s));
+  min-height: 44px;
+  padding: calc(16px * var(--s)) calc(12px * var(--s)) calc(11px * var(--s));
+  border: 1.5px solid var(--ink);
+  background: var(--vellum);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+  transition:
+    translate var(--settle) var(--ease),
+    box-shadow var(--settle) var(--ease);
+}
+
+.snake-contact-card:hover,
+.snake-contact-card:focus-visible {
+  translate: 0 calc(-4px * var(--s));
+  box-shadow: calc(6px * var(--s)) calc(6px * var(--s)) 0 var(--signal);
+  color: var(--ink);
+}
+
+.snake-contact-card:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.snake-contact-card .sign {
+  font-size: calc(32px * var(--s));
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.snake-contact-ring {
+  position: absolute;
+  top: calc(-6px * var(--s));
+  left: 50%;
+  width: calc(11px * var(--s));
+  height: calc(11px * var(--s));
+  margin-left: calc(-6px * var(--s));
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.snake-contact-mail {
+  font-size: 0.5625rem;
+  text-transform: none;
+  color: var(--pencil);
+}
+
+.snake-contact-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(5px * var(--s));
+  font-size: 0.5625rem;
+  color: var(--signal-text);
+}
+
+/* Each leaf turns on its own stem, where it meets the twig. */
+.snake-contact .leaf {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snake-contact-swing {
+    animation: card-sway 3.6s ease-in-out infinite alternate;
+  }
+
+  .snake-contact-swing:hover,
+  .snake-contact-swing:focus-within {
+    animation-play-state: paused;
+  }
+
+  .snake-contact .leaf {
+    animation: leaf-rustle 4s ease-in-out infinite alternate;
+  }
+
+  .snake-contact .tongue {
+    animation: tongue-flick 2.8s steps(1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snake-contact .tongue {
+    opacity: 0;
+  }
+}
+
+@keyframes card-sway {
+  from {
+    rotate: -4deg;
+  }
+
+  to {
+    rotate: 4deg;
+  }
+}
+
+@keyframes leaf-rustle {
+  from {
+    rotate: -6deg;
+  }
+
+  to {
+    rotate: 6deg;
+  }
+}
+
+@keyframes tongue-flick {
+  0%,
+  78%,
+  100% {
+    opacity: 0;
+  }
+
+  80%,
+  90% {
+    opacity: 1;
+  }
+}
+
+/* Tablets: no elevator panel, so the branch runs to the edge. */
+@media (max-width: 1199px) {
+  .snake-contact {
+    right: 0;
+    width: calc(470px * var(--s));
+  }
+}
+
+/* Phones: a smaller branch beside the heading; the card says just what it does. */
+@media (max-width: 760px) {
+  .snake-contact {
+    --card-w: 120px;
+    top: -4px;
+    width: 200px;
+  }
+
+  .snake-contact-string {
+    height: 8px;
+  }
+
+  .snake-contact-card {
+    padding: 11px 6px 7px;
+    gap: 2px;
+  }
+
+  .snake-contact-card .sign {
+    font-size: 21px;
+  }
+
+  .snake-contact-mail {
+    display: none;
+  }
+
+  .snake-contact-cta {
+    font-size: 0.4375rem;
+    white-space: nowrap;
+  }
+}
+
+@media print {
+  .snake-contact {
+    display: none;
+  }
+}
