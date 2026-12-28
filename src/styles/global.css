@@ -988,12 +988,6 @@ button {
   height: calc(400px * var(--s));
   object-fit: cover;
   object-position: 16% 20%;
-  filter: grayscale(1) contrast(1.08) sepia(0.18);
-  transition: filter var(--scene) var(--ease);
-}
-
-.site-photo:hover img {
-  filter: none;
 }
 
 .tape {
