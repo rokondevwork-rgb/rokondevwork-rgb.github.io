@@ -9472,3 +9472,30 @@ button.pipe-tile:hover {
     display: none;
   }
 }
+
+/* ==========================================================================
+   B8 contact fixes: on wide screens the intercom was fixed at 820*s inside the
+   normal sheet width, which crushed the details column to ~240px (the email broke
+   mid-word, topic cells stacked word by word, GitHub and LinkedIn overlapped).
+   Give the row more room there, let the intercom shrink, and never squeeze the
+   details below a readable width. On phones, show the whole intercom intro.
+   ========================================================================== */
+.contact-main {
+  min-width: min(100%, calc(440px * var(--s)));
+}
+
+@media (min-width: 1600px) {
+  .sheet > .contact-wrap {
+    max-width: calc(1600px * var(--s));
+  }
+
+  .contact-wrap .terminal {
+    flex: 0 1 calc(820px * var(--s));
+  }
+}
+
+@media (max-width: 760px) {
+  .sheet .contact-wrap .terminal-log {
+    max-height: calc(340px * var(--s));
+  }
+}
