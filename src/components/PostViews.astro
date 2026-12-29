@@ -1,0 +1,35 @@
+---
+/**
+ * How many times this field note has been viewed, from GoatCounter's public counter
+ * (rokunuzzaman.goatcounter.com), shown in the post's date line as " · 1,234 views".
+ * GoatCounter records each page under its canonical path, so the count is asked for by that
+ * same path. A post with no recorded views yet (the counter answers 404) shows "0 views".
+ * If the counter is off, blocked or offline, nothing shows. GoatCounter caches these counts
+ * for up to four hours, so a new view can take a while to appear.
+ */
+---
+
+<span class="post-views" data-post-views hidden> · <span data-post-views-value></span></span>
+
+<script>
+  const views = document.querySelector<HTMLElement>("[data-post-views]");
+  const value = views?.querySelector<HTMLElement>("[data-post-views-value]");
+  if (views && value) {
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href;
+    const path = canonical ? new URL(canonical).pathname : location.pathname;
+    const show = (count: string) => {
+      value.textContent = `${count} ${count === "1" ? "view" : "views"}`;
+      views.hidden = false;
+    };
+    fetch(`https://rokunuzzaman.goatcounter.com/counter/${encodeURIComponent(path)}.json`)
+      .then((res) => {
+        if (res.status === 404) return { count: "0" };
+        return res.ok ? res.json() : null;
+      })
+      .then((data: { count?: string } | null) => {
+        const count = data?.count?.trim();
+        if (count) show(count);
+      })
+      .catch(() => {});
+  }
+</script>

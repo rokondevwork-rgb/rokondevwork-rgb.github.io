@@ -2,6 +2,7 @@
 import { render, type CollectionEntry } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
+import PostViews from "../../components/PostViews.astro";
 import ReadAloud from "../../components/ReadAloud.astro";
 import { getPublishedPosts } from "../../lib/content";
 import { formatDate } from "../../lib/format";
@@ -27,6 +28,7 @@ const { Content } = await render(post);
       <h1>{title}</h1>
       <p class="mono pencil">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        <PostViews />
         {tags.length > 0 && <span style="color: var(--teal)"> · {tags.join(" · ")}</span>}
       </p>
       <ReadAloud />
