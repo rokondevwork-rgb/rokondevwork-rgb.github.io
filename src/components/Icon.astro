@@ -4,7 +4,23 @@
  * place them beside visible text, or give the control its own label.
  */
 interface Props {
-  name: "down" | "up" | "right" | "left" | "external" | "download" | "close" | "terminal" | "theme" | "mail";
+  name:
+    | "down"
+    | "up"
+    | "right"
+    | "left"
+    | "external"
+    | "download"
+    | "close"
+    | "terminal"
+    | "theme"
+    | "mail"
+    | "listen"
+    | "play"
+    | "pause"
+    | "stop"
+    | "back"
+    | "skip";
   size?: number;
 }
 
@@ -21,6 +37,12 @@ const paths: Record<Props["name"], string> = {
   terminal: "M2 4l4 4-4 4M8 12h6",
   theme: "M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M8 1.5v13",
   mail: "M1.5 3.5h13v9h-13zM1.5 3.5L8 9l6.5-5.5",
+  listen: "M1.5 6h3l4-3v10l-4-3h-3zM11 5.5a3.5 3.5 0 0 1 0 5M13 3.5a6.5 6.5 0 0 1 0 9",
+  play: "M4 2.5l9.5 5.5L4 13.5z",
+  pause: "M5 2.5v11M11 2.5v11",
+  stop: "M3.5 3.5h9v9h-9z",
+  back: "M3 2.5v11M13 2.5L6 8l7 5.5z",
+  skip: "M13 2.5v11M3 2.5L10 8l-7 5.5z",
 };
 ---
 

@@ -5028,6 +5028,167 @@ button {
   max-width: 22ch;
 }
 
+/* Read aloud: a "Listen" button under the post's title, and a small player that stays at the
+   bottom of the screen while the post is being read (see ReadAloud.astro). */
+.listen-start,
+.listen-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8px * var(--s));
+  min-height: calc(44px * var(--s));
+  border: 1px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font-family: var(--font-mono), monospace;
+  font-stretch: 112.5%;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background-color var(--tick) var(--ease),
+    color var(--tick) var(--ease);
+}
+
+.listen-start {
+  padding: calc(10px * var(--s)) calc(14px * var(--s));
+}
+
+.listen-start:hover,
+.listen-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.listen-start svg {
+  color: var(--signal);
+}
+
+.listen-start:hover svg {
+  color: inherit;
+}
+
+.listen-time {
+  color: var(--pencil);
+}
+
+.listen-start:hover .listen-time {
+  color: inherit;
+}
+
+.listen-dock {
+  position: fixed;
+  z-index: 55;
+  left: calc(var(--gauge) + calc(18px * var(--s)));
+  bottom: calc(calc(18px * var(--s)) + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--s));
+  width: min(calc(520px * var(--s)), calc(100vw - var(--gauge) - var(--panel) - calc(36px * var(--s))));
+  padding: calc(8px * var(--s));
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  box-shadow: calc(4px * var(--s)) calc(4px * var(--s)) 0 var(--hatch);
+}
+
+.listen[hidden],
+.listen-dock[hidden] {
+  display: none;
+}
+
+.listen-btn {
+  flex: none;
+  width: calc(44px * var(--s));
+  padding: 0;
+}
+
+.listen-btn--main {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--on-signal);
+}
+
+.listen-btn--main:hover {
+  background: var(--signal-text);
+  color: var(--on-signal);
+}
+
+.listen-rate {
+  width: calc(52px * var(--s));
+}
+
+.listen-ico-play,
+.listen-dock[data-paused] .listen-ico-pause {
+  display: none;
+}
+
+.listen-dock[data-paused] .listen-ico-play {
+  display: inline-flex;
+}
+
+.listen-ico-pause {
+  display: inline-flex;
+}
+
+.listen-now {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: calc(6px * var(--s));
+  padding-inline: calc(6px * var(--s));
+}
+
+.listen-where {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  color: var(--pencil);
+}
+
+.listen-bar {
+  display: block;
+  height: 3px;
+  background: var(--hatch);
+}
+
+.listen-bar > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--signal);
+  transition: width var(--settle) var(--ease);
+}
+
+/* The block being read. A halo instead of padding, so the text doesn't move. */
+.post-head [data-reading],
+.prose [data-reading] {
+  background: color-mix(in srgb, var(--signal) 10%, transparent);
+  box-shadow: 0 0 0 calc(8px * var(--s)) color-mix(in srgb, var(--signal) 10%, transparent);
+}
+
+/* Room under the last paragraph, so the player never covers the end of the post. */
+.is-listening .sheet--post {
+  padding-bottom: calc(96px * var(--s));
+}
+
+@media (max-width: 1199px) {
+  /* Above the call button, across the screen. */
+  .listen-dock {
+    left: calc(12px * var(--s));
+    right: calc(12px * var(--s));
+    bottom: calc(calc(96px * var(--s)) + env(safe-area-inset-bottom));
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listen-bar > span {
+    transition: none;
+  }
+}
+
 /* A field note reads as one column in the middle of the sheet. The heading takes the text's
    width, so its left edge lines up with the paragraphs below it. */
 .sheet--post > * {

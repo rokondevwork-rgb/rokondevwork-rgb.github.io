@@ -1,0 +1,299 @@
+---
+/**
+ * "Listen to this post": reads a field note aloud with the browser's own speech synthesis
+ * (the Web Speech API), so there is no audio file, no account and no cost. The text is read
+ * block by block from `.prose`; the block being read is highlighted, and a small player stays
+ * at the bottom of the screen while it plays. Code is skipped, tables are read row by row and
+ * figures by their captions. Speech needs JS and a browser that supports it, so everything
+ * stays hidden until the script has checked.
+ */
+import Icon from "./Icon.astro";
+---
+
+<div class="listen" data-listen hidden>
+  <button type="button" class="listen-start" data-listen-start>
+    <Icon name="listen" />
+    <span data-listen-label>Listen to this post</span>
+    <span class="listen-time" data-listen-time></span>
+  </button>
+</div>
+
+<div class="listen-dock" data-listen-dock role="region" aria-label="Read-aloud player" hidden>
+  <button type="button" class="listen-btn" data-listen-back aria-label="Back one paragraph" title="Back one paragraph">
+    <Icon name="back" />
+  </button>
+  <button type="button" class="listen-btn listen-btn--main" data-listen-toggle aria-label="Pause" title="Pause">
+    <span class="listen-ico-pause"><Icon name="pause" /></span>
+    <span class="listen-ico-play"><Icon name="play" /></span>
+  </button>
+  <button type="button" class="listen-btn" data-listen-next aria-label="Skip to the next paragraph" title="Next paragraph">
+    <Icon name="skip" />
+  </button>
+  <div class="listen-now">
+    <span class="listen-where" data-listen-where></span>
+    <span class="listen-bar" aria-hidden="true"><span data-listen-progress></span></span>
+  </div>
+  <button type="button" class="listen-btn listen-rate" data-listen-rate aria-label="Reading speed: 1×" title="Reading speed">1×</button>
+  <button type="button" class="listen-btn" data-listen-stop aria-label="Stop reading" title="Stop">
+    <Icon name="stop" />
+  </button>
+</div>
+<span class="visually-hidden" aria-live="polite" data-listen-status></span>
+
+<script>
+  type Block = { el: Element; chunks: string[]; where: string };
+
+  const root = document.querySelector<HTMLElement>("[data-listen]");
+  const prose = document.querySelector<HTMLElement>(".prose");
+  const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+
+  if (root && prose && synth && "SpeechSynthesisUtterance" in window) {
+    const speech: SpeechSynthesis = synth;
+    const q = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
+    const startBtn = q<HTMLButtonElement>("[data-listen-start]");
+    const startLabel = q<HTMLElement>("[data-listen-label]");
+    const timeLabel = q<HTMLElement>("[data-listen-time]");
+    const dock = q<HTMLElement>("[data-listen-dock]");
+    const toggleBtn = q<HTMLButtonElement>("[data-listen-toggle]");
+    const backBtn = q<HTMLButtonElement>("[data-listen-back]");
+    const nextBtn = q<HTMLButtonElement>("[data-listen-next]");
+    const rateBtn = q<HTMLButtonElement>("[data-listen-rate]");
+    const stopBtn = q<HTMLButtonElement>("[data-listen-stop]");
+    const whereEl = q<HTMLElement>("[data-listen-where]");
+    const progressEl = q<HTMLElement>("[data-listen-progress]");
+    const statusEl = q<HTMLElement>("[data-listen-status]");
+
+    const RATES = [1, 1.25, 1.5, 0.75];
+    // Chrome stops long utterances after about 15 seconds, so text is spoken in short pieces.
+    const MAX_CHUNK = 220;
+    const CODE = "A code example, skipped.";
+
+    // Symbols that speech engines read badly, or not at all.
+    const SAY: [RegExp, string][] = [
+      [/\s·\s/g, ". "],
+      [/→/g, " to "],
+      [/←/g, " from "],
+      [/≈/g, " about "],
+      [/−/g, " minus "],
+      [/×/g, " times "],
+      [/…/g, "... "],
+      [/[↑↓]/g, ""],
+      [/\s+/g, " "],
+    ];
+    const clean = (text: string) => SAY.reduce((t, [re, to]) => t.replace(re, to), text).trim();
+    const textOf = (el: Element) => clean(el.textContent ?? "");
+
+    function split(text: string): string[] {
+      const out: string[] = [];
+      let cur = "";
+      for (const sentence of text.split(/(?<=[.!?:;])\s+/)) {
+        const parts = sentence.length > MAX_CHUNK ? sentence.split(/(?<=,)\s+/) : [sentence];
+        for (const part of parts) {
+          if (cur && (cur + " " + part).length > MAX_CHUNK) {
+            out.push(cur);
+            cur = part;
+          } else {
+            cur = cur ? `${cur} ${part}` : part;
+          }
+        }
+      }
+      if (cur) out.push(cur);
+      return out.filter((c) => /\w/.test(c));
+    }
+
+    function tableText(table: HTMLTableElement): string {
+      const heads = [...table.querySelectorAll("thead th")].map(textOf);
+      const rows = [...table.querySelectorAll("tbody tr")].map((tr) => {
+        const cells = [...tr.children].map(textOf);
+        const [first, ...rest] = cells;
+        const said = rest.map((cell, i) => (heads[i + 1] ? `${heads[i + 1]}: ${cell}` : cell));
+        return `${first}. ${said.join(". ")}.`;
+      });
+      return `Table. ${rows.join(" ")}`;
+    }
+
+    // Walk the article in reading order and turn it into blocks of speakable text.
+    const blocks: Block[] = [];
+    let where = document.querySelector("h1")?.textContent?.trim() ?? "";
+    const add = (el: Element, text: string) => {
+      const chunks = split(text);
+      if (chunks.length) blocks.push({ el, chunks, where });
+    };
+    const title = document.querySelector("h1");
+    if (title) add(title, textOf(title));
+    for (const el of prose.children) {
+      const tag = el.tagName;
+      if (/^H[2-4]$/.test(tag)) {
+        where = el.textContent?.trim() ?? where;
+        add(el, textOf(el));
+      } else if (tag === "P" || tag === "BLOCKQUOTE") {
+        add(el, textOf(el));
+      } else if (tag === "UL" || tag === "OL") {
+        for (const li of el.querySelectorAll(":scope > li")) add(li, textOf(li));
+      } else if (tag === "FIGURE") {
+        const caption = el.querySelector("figcaption span") ?? el.querySelector("figcaption");
+        const number = el.querySelector("figcaption b")?.textContent?.match(/\d+/)?.[0];
+        if (caption) add(el, `Figure ${number ? Number(number) : ""}. ${textOf(caption)}`);
+      } else if (tag === "TABLE") {
+        add(el, tableText(el as HTMLTableElement));
+      } else if (tag === "PRE") {
+        // Code read aloud is noise, so it is skipped. A code block and the output block right
+        // after it are announced once.
+        if (blocks.at(-1)?.chunks[0] !== CODE) add(el, CODE);
+      } else if (tag === "DETAILS") {
+        const question = el.querySelector("summary");
+        const answer = [...el.children].filter((c) => c.tagName !== "SUMMARY").map(textOf).join(" ");
+        if (question) add(el, `${textOf(question)} Answer: ${answer}`);
+      }
+    }
+
+    if (blocks.length) {
+      const words = blocks.reduce((n, b) => n + b.chunks.join(" ").split(" ").length, 0);
+      timeLabel.textContent = `· ${Math.max(1, Math.round(words / 160))} min`;
+      root.hidden = false;
+
+      let index = 0; // block
+      let chunk = 0; // piece of that block
+      let playing = false;
+      let run = 0; // bumped on every restart, so events from a cancelled utterance are ignored
+      let current: SpeechSynthesisUtterance | null = null; // kept so Chrome doesn't drop its events
+      let rate = 1;
+      try {
+        const saved = Number(localStorage.getItem("listen-rate"));
+        if (RATES.includes(saved)) rate = saved;
+      } catch {}
+
+      let voice: SpeechSynthesisVoice | null = null;
+      const pickVoice = () => {
+        const english = speech.getVoices().filter((v) => /^en[-_]/i.test(v.lang));
+        voice =
+          english.find((v) => /natural|neural|online/i.test(v.name) && /en[-_]us/i.test(v.lang)) ??
+          english.find((v) => /google us english|samantha|aria|jenny/i.test(v.name)) ??
+          english.find((v) => /en[-_](us|gb)/i.test(v.lang) && v.localService) ??
+          english[0] ??
+          null;
+      };
+      pickVoice();
+      speech.addEventListener?.("voiceschanged", pickVoice);
+
+      const mark = () => {
+        document.querySelectorAll("[data-reading]").forEach((el) => el.removeAttribute("data-reading"));
+        const block = blocks[index];
+        if (!block) return;
+        block.el.setAttribute("data-reading", "");
+        whereEl.textContent = block.where;
+        progressEl.style.width = `${((index + chunk / block.chunks.length) / blocks.length) * 100}%`;
+      };
+
+      const showRate = () => {
+        rateBtn.textContent = `${rate}×`;
+        rateBtn.setAttribute("aria-label", `Reading speed: ${rate}×`);
+      };
+      showRate();
+
+      const setPlaying = (on: boolean) => {
+        playing = on;
+        dock.toggleAttribute("data-paused", !on);
+        toggleBtn.setAttribute("aria-label", on ? "Pause" : "Resume");
+        toggleBtn.title = on ? "Pause" : "Resume";
+        startLabel.textContent = on ? "Listening…" : "Listen to this post";
+      };
+
+      function speak() {
+        const id = ++run;
+        speech.cancel();
+        const block = blocks[index];
+        if (!block) return finish();
+        mark();
+        const u = new SpeechSynthesisUtterance(block.chunks[chunk]);
+        u.lang = voice?.lang ?? "en-US";
+        if (voice) u.voice = voice;
+        u.rate = rate;
+        u.onend = () => {
+          if (id !== run || !playing) return;
+          if (++chunk >= block.chunks.length) {
+            chunk = 0;
+            index++;
+          }
+          speak();
+        };
+        u.onerror = (e) => {
+          if (id !== run || e.error === "interrupted" || e.error === "canceled") return;
+          statusEl.textContent = "Reading aloud stopped: this browser couldn't speak the text.";
+          stop();
+        };
+        current = u;
+        speech.speak(u);
+      }
+
+      function play() {
+        dock.hidden = false;
+        document.body.classList.add("is-listening");
+        setPlaying(true);
+        speak();
+      }
+
+      function pause() {
+        // A real pause is unreliable in some browsers, so pausing cancels and remembers the place.
+        run++;
+        speech.cancel();
+        setPlaying(false);
+      }
+
+      function stop() {
+        run++;
+        speech.cancel();
+        current = null;
+        setPlaying(false);
+        dock.hidden = true;
+        document.body.classList.remove("is-listening");
+        document.querySelectorAll("[data-reading]").forEach((el) => el.removeAttribute("data-reading"));
+        index = 0;
+        chunk = 0;
+        startBtn.focus({ preventScroll: true });
+      }
+
+      function finish() {
+        stop();
+        statusEl.textContent = "Finished reading the post.";
+      }
+
+      const jump = (to: number) => {
+        index = Math.min(Math.max(to, 0), blocks.length - 1);
+        chunk = 0;
+        if (playing) speak();
+        else mark();
+      };
+
+      startBtn.addEventListener("click", () => (playing ? pause() : play()));
+      toggleBtn.addEventListener("click", () => (playing ? pause() : play()));
+      // "Back" restarts the paragraph first; pressed again near its start, it goes one further back.
+      backBtn.addEventListener("click", () => jump(chunk > 0 ? index : index - 1));
+      nextBtn.addEventListener("click", () => jump(index + 1));
+      stopBtn.addEventListener("click", stop);
+      rateBtn.addEventListener("click", () => {
+        rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
+        showRate();
+        try {
+          localStorage.setItem("listen-rate", String(rate));
+        } catch {}
+        if (playing) speak();
+      });
+
+      // Double-click any paragraph while the player is open to read from there.
+      prose.addEventListener("dblclick", (event) => {
+        if (dock.hidden) return;
+        const target = event.target as Element;
+        const at = blocks.findIndex((b) => b.el === target || b.el.contains(target));
+        if (at < 0) return;
+        window.getSelection()?.removeAllRanges(); // a double-click also selects a word
+        jump(at);
+      });
+
+      // Speech can outlive the page in some browsers: stop it on leaving, and on arrival.
+      speech.cancel();
+      window.addEventListener("pagehide", () => speech.cancel());
+      void current;
+    }
+  }
+</script>
