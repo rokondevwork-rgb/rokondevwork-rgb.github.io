@@ -830,3 +830,7 @@ Click a question to see the answer.
 <summary>7. Name two ways a neural network learns like a person, and two ways it doesn't.</summary>
 <p>Like a person: it learns from examples rather than rules, and it improves from feedback on its mistakes. Unlike a person: it needs far more examples, and training it on a new task can make it forget the old one. There are other good answers too, such as energy use, or not understanding what it learned.</p>
 </details>
+
+---
+
+**Next: [Day 5: Generative AI](/blog/day-5-generative-ai/).** How AI creates text, images and code, and how generative AI differs from the traditional AI that sorts, scores and predicts.
