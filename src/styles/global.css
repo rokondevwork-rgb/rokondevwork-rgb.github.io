@@ -9882,6 +9882,21 @@ button.pipe-tile:hover {
   scale: -1 1;
 }
 
+/* Taking off: a copy pinned to the window (left/top set by the script), facing outwards. */
+.bird.is-leaving {
+  position: fixed;
+  bottom: auto;
+  z-index: 30;
+}
+
+.bird[data-bird="left"].is-leaving {
+  scale: -1 1;
+}
+
+.bird[data-bird="right"].is-leaving {
+  scale: none;
+}
+
 .bird svg,
 .out-link:hover .bird svg {
   display: block;
