@@ -1126,4 +1126,4 @@ Click a question to see the answer.
 
 ---
 
-**Next: Day 6 – Large Language Models**, coming tomorrow: what an LLM really is, and how models like ChatGPT understand and generate human language.
+**Next: [Day 6: Large Language Models](/blog/day-6-large-language-models/).** What an LLM really is, and how models like ChatGPT understand and generate human language.
