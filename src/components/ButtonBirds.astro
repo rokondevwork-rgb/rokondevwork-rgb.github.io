@@ -1,0 +1,73 @@
+---
+/**
+ * Two small birds that fly in, one after the other, and land on the button this sits inside.
+ * They live inside the link, so they ride along when it lifts on hover or the page scrolls.
+ * They fly once per page load, when the button is fully on screen. With reduced motion they
+ * are simply sitting there. Purely decorative: hidden from assistive tech, never clickable.
+ */
+const birds = [
+  { from: "left", colour: "var(--signal)", seat: "14%" },
+  { from: "right", colour: "var(--teal)", seat: "62%" },
+];
+---
+
+{
+  birds.map(({ from, colour, seat }) => (
+    <span class="bird" data-bird={from} style={`--bird: ${colour}; --seat: ${seat}`} aria-hidden="true">
+      <svg viewBox="0 0 34 29">
+        <path class="bird-legs" d="M15 22v7M19 22v7" />
+        <path class="bird-body" d="M10 16L0 13L2 19L11 21Z" />
+        <ellipse class="bird-body" cx="17" cy="17" rx="9.5" ry="6.5" />
+        <circle class="bird-body" cx="25" cy="11" r="5" />
+        <path class="bird-beak" d="M29.5 10l4.5 1.6-4.6 1.6z" />
+        <circle class="bird-eye" cx="26.4" cy="10" r="1" />
+        <path class="bird-wing" d="M12 15C9 7 7 3 4 0C13 1 20 7 22 15Z" />
+        <path class="bird-fold" d="M22 14C17 12 11 14 6 20C13 22 20 20 22 14Z" />
+      </svg>
+    </span>
+  ))
+}
+
+<script>
+  const birds = [...document.querySelectorAll<HTMLElement>("[data-bird]")];
+  const button = birds[0]?.closest<HTMLElement>("a");
+
+  if (button) {
+    const FLIGHT = 2200;
+    const GAP = 2000; // the second bird sets off only once the first is about to land
+    const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+    const fly = (bird: HTMLElement) => {
+      if (still.matches) {
+        bird.classList.add("is-sitting");
+        return;
+      }
+      // Everything is measured from the bird's seat, so (0, 0) is always "landed".
+      const seat = bird.getBoundingClientRect();
+      const fromLeft = bird.dataset.bird === "left";
+      const x0 = fromLeft ? -seat.width - 20 - seat.left : innerWidth + 20 - seat.left;
+      const y0 = innerHeight * (fromLeft ? 0.25 : 0.12) - seat.top;
+      const top = Math.min(y0, 0) - 60; // highest point of the curve
+      const steps = 30;
+      const path = Array.from({ length: steps + 1 }, (_, k) => {
+        const t = k / steps;
+        const e = 1 - (1 - t) ** 1.8; // slows down as it lands
+        const x = (1 - e) ** 2 * x0 + (1 - e) * e * x0;
+        const y = (1 - e) ** 2 * y0 + 2 * (1 - e) * e * top + Math.sin(t * 14) * 8 * (1 - t);
+        return { translate: `${x}px ${y}px` };
+      });
+      bird.classList.add("is-flying");
+      bird.animate(path, FLIGHT).onfinish = () => bird.classList.replace("is-flying", "is-sitting");
+    };
+
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        watch.disconnect();
+        birds.forEach((bird, k) => window.setTimeout(() => fly(bird), still.matches ? 0 : 400 + k * GAP));
+      },
+      { threshold: 1 },
+    );
+    watch.observe(button);
+  }
+</script>

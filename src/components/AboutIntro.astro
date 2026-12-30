@@ -5,6 +5,7 @@
  * time against the visitor's own, the current role and the latest field note.
  */
 import { Picture } from "astro:assets";
+import ButtonBirds from "./ButtonBirds.astro";
 import Icon from "./Icon.astro";
 import { SITE } from "../consts";
 import { EDUCATION, QUOTE, ROLES } from "../lib/data";
@@ -106,6 +107,7 @@ const [latest] = await getPublishedPosts();
       <div class="about-more">
         <a class="out-link" href="/about/">
           More About Me <Icon name="right" />
+          <ButtonBirds />
         </a>
       </div>
     )
