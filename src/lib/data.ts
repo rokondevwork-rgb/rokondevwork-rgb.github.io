@@ -271,6 +271,13 @@ export const TRENCH_FLOWS: { id: string; name: string; hint: string; steps: { to
   },
 ];
 
+/** B6: one thing built during a role (or while studying). `href` links it to its page here. */
+export interface Built {
+  name: string;
+  what: string;
+  href?: string;
+}
+
 /** B6: the career core sample, oldest first. `months` sizes each band. */
 export const ROLES = [
   {
@@ -286,6 +293,11 @@ export const ROLES = [
       "Developed and maintained frontend components and features in React.",
       "Optimised web applications for performance and scalability.",
     ],
+    built: [
+      { name: "GorillaMove", what: "The company’s own website" },
+      { name: "CV Maker", what: "Website for making a CV" },
+      { name: "Job Finder", what: "Website for finding jobs" },
+    ] as Built[],
   },
   {
     id: "artixcore",
@@ -300,6 +312,12 @@ export const ROLES = [
       "Designed and developed Python-based software applications.",
       "Deployed applications with AWS Lambda, DynamoDB, API Gateway and EC2.",
     ],
+    built: [
+      { name: "Trading Bot", what: "Automatic trading in real time" },
+      { name: "Telegram Bot", what: "Real-time news and automatic trade alerts" },
+      { name: "History Telling Bot", what: "Turns a short description into a long history" },
+      { name: "HisToo", what: "Windows desktop software that makes history with AI" },
+    ] as Built[],
   },
   {
     id: "innovate",
@@ -318,6 +336,17 @@ export const ROLES = [
       "Extract, process and analyse data from web APIs.",
       "Keep database integrity, consistency and performance in check.",
     ],
+    built: [
+      { name: "Travomapping", what: "Mapping platform for hotel systems" },
+      { name: "Oblix", what: "Client credential management for hotel APIs" },
+      { name: "R3C", what: "Rate Collection Command Center", href: "/projects/r3c/" },
+      { name: "ConvaterPro", what: "Document conversion management system", href: "/projects/convaterpro/" },
+      { name: "Portfolio", what: "This website", href: "/projects/portfolio-website/" },
+      { name: "Helio", what: "Review and rating system" },
+      { name: "Note Book", what: "Notebook app" },
+      { name: "PMS", what: "Property management system", href: "/projects/property-management-system/" },
+      { name: "Bolla", what: "Cyber security software that finds bugs in a system" },
+    ] as Built[],
   },
 ];
 
@@ -328,6 +357,12 @@ export const EDUCATION_LIST = [
   { degree: "B.Sc. in Computer Science and Engineering (CSE)", school: "European University of Bangladesh", grade: "CGPA 3.26 / 4.00" },
   { degree: "HSC (Science)", school: "Birampur Government College", grade: "GPA 3.33 / 5.00" },
   { degree: "SSC (Science)", school: "Adarsha High School, Dinajpur", grade: "GPA 4.06 / 5.00" },
+];
+
+/** Built while studying, shown beside the education list. */
+export const EDUCATION_BUILT: Built[] = [
+  { name: "Resto AI", what: "AI automation for restaurants: sees the guests and gets their order ready automatically" },
+  { name: "PMS", what: "POS (point of sale) management system" },
 ];
 
 /** B7: the load-bearing principles. Rewrite these in your own words. */

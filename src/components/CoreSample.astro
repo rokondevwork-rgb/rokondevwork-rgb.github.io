@@ -2,14 +2,16 @@
 /**
  * The career as a drill core lying on its side: one band per role, its width proportional to
  * time, the newest at the drill head, and education as the rounded end at the bottom of the
- * hole. Tapping a band lifts it and shows that role (or the education) below: what was done,
- * the tools found in that layer, and buttons to step to the layer above or below.
+ * hole. Tapping a band lifts it and shows that role (or the education) below: a table of the
+ * work, a table of what was built there, the tools found in that layer, and buttons to step
+ * to the layer above or below. On phones the two tables take turns behind a pair of tabs.
  * A strip under the core counts the whole sample. Durations are counted to the day the site
  * is built (it rebuilds every few hours), so they never go stale.
  * Without JS everything is listed below the core.
  */
 import { getCollection } from "astro:content";
-import { EDUCATION_LIST, ROLES } from "../lib/data";
+import { EDUCATION_BUILT, EDUCATION_LIST, ROLES } from "../lib/data";
+import BuiltTable from "./BuiltTable.astro";
 
 const now = new Date();
 /** Months from "YYYY-MM" to "YYYY-MM" (or to this month), counting both ends. */
@@ -127,11 +129,25 @@ const neighbours = (id: string) => {
                   {spell(role.len)} of the core
                 </span>
               </div>
-              <ul class="role-points">
-                {role.points.map((point) => (
-                  <li>{point}</li>
-                ))}
-              </ul>
+              <div class="role-tabs mono" role="group" aria-label="Choose a table">
+                <button type="button" data-part="work" aria-pressed="true">Responsibility</button>
+                <button type="button" data-part="built" aria-pressed="false">Projects ({role.built.length})</button>
+              </div>
+              <table class="role-table role-table--work">
+                <caption class="mono">Work responsibility</caption>
+                <thead class="visually-hidden">
+                  <tr><th scope="col">No.</th><th scope="col">Responsibility</th></tr>
+                </thead>
+                <tbody>
+                  {role.points.map((point, k) => (
+                    <tr>
+                      <td class="role-no mono pencil">{String(k + 1).padStart(2, "0")}</td>
+                      <td>{point}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <BuiltTable caption={`Projects at ${role.company}`} rows={role.built} />
               <aside class="role-found">
                 <span class="mono pencil">Found in this layer</span>
                 <ul class="tags mono" role="list">
@@ -163,18 +179,30 @@ const neighbours = (id: string) => {
         <span>Computer Science and Engineering</span>
         <span class="mono pencil">The bottom of the hole</span>
       </div>
-      <ul class="role-points role-points--edu">
-        {
-          EDUCATION_LIST.map((e) => (
-            <li>
-              <span>
-                <strong>{e.degree}</strong> · {e.school}
-                <span class="mono pencil" style="display: block">{e.grade}</span>
-              </span>
-            </li>
-          ))
-        }
-      </ul>
+      <div class="role-tabs mono" role="group" aria-label="Choose a table">
+        <button type="button" data-part="work" aria-pressed="true">Education</button>
+        <button type="button" data-part="built" aria-pressed="false">Projects ({EDUCATION_BUILT.length})</button>
+      </div>
+      <table class="role-table role-table--work">
+        <caption class="mono">Education</caption>
+        <thead class="visually-hidden">
+          <tr><th scope="col">Degree and school</th><th scope="col">Result</th></tr>
+        </thead>
+        <tbody>
+          {
+            EDUCATION_LIST.map((e) => (
+              <tr>
+                <td>
+                  <strong>{e.degree}</strong>
+                  <span class="role-school">{e.school}</span>
+                </td>
+                <td class="role-grade mono pencil">{e.grade}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+      <BuiltTable caption="Projects while studying" rows={EDUCATION_BUILT} />
       <aside class="role-found">
         <span class="mono pencil">Where it led</span>
         <p class="role-found-note">From CSE into a first frontend role in Nov 2022, then Python and the backend.</p>
@@ -195,8 +223,17 @@ const neighbours = (id: string) => {
       roles.forEach((r) => r.classList.toggle("is-shown", r.id === `role-${id}`));
       if (focus) core.querySelector<HTMLButtonElement>(`#role-${id} .role-step`)?.focus({ preventScroll: true });
     };
+    // Phones: which of the two tables is up. Kept while stepping from layer to layer.
+    const parts = [...core.querySelectorAll<HTMLButtonElement>("button[data-part]")];
+    const turn = (part: string) => {
+      core.dataset.showing = part;
+      parts.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.part === part)));
+    };
+    turn("work");
     core.addEventListener("click", (event) => {
       const target = event.target as Element;
+      const part = target.closest<HTMLButtonElement>("button[data-part]");
+      if (part) turn(part.dataset.part ?? "work");
       const band = target.closest<HTMLButtonElement>("button[data-role]");
       const step = target.closest<HTMLButtonElement>("button[data-go]");
       if (band) show(band.dataset.role ?? "");

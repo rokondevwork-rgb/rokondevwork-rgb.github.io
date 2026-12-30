@@ -1,0 +1,28 @@
+---
+/** B6: what was built in one layer of the core: project name, and what it is. */
+import type { Built } from "../lib/data";
+
+interface Props {
+  caption: string;
+  rows: Built[];
+}
+
+const { caption, rows } = Astro.props;
+---
+
+<table class="role-table role-table--built">
+  <caption class="mono">{caption}</caption>
+  <thead class="visually-hidden">
+    <tr><th scope="col">Project</th><th scope="col">What it is</th></tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((row) => (
+        <tr>
+          <th scope="row">{row.href ? <a href={row.href}>{row.name}</a> : row.name}</th>
+          <td>{row.what}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
