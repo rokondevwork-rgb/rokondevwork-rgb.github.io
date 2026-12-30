@@ -4236,23 +4236,6 @@ button {
   color: var(--paper);
 }
 
-/* hake: the Matrix chip, always green on black. */
-.terminal-chips .chip-hake {
-  border-color: #0b7a2c;
-  background: #0d1a10;
-  color: #00ff41;
-}
-
-.terminal-chips .chip-hake:hover,
-.terminal-chips .chip-hake:focus-visible {
-  background: #00ff41;
-  color: #0d1a10;
-}
-
-.terminal-log .out-matrix {
-  color: light-dark(#0b7a2c, #00ff41);
-}
-
 .lvl--last {
   padding-bottom: calc(300px * var(--s));
 }
@@ -8993,62 +8976,6 @@ button.pipe-tile:hover {
 
   .pipe-tile.is-hint {
     background: var(--signal);
-  }
-}
-
-/* ==========================================================================
-   The intercom's hake easter egg: letter rain over the whole page
-   ========================================================================== */
-.matrix-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgb(0 12 3 / 0.5);
-  cursor: pointer;
-  opacity: 0;
-  transition: opacity 600ms var(--ease);
-}
-
-.matrix-overlay.is-on {
-  opacity: 1;
-}
-
-.matrix-overlay canvas {
-  position: absolute;
-  inset: 0;
-  display: block;
-}
-
-.matrix-note {
-  position: absolute;
-  left: 50%;
-  bottom: calc(28px * var(--s));
-  translate: -50% 0;
-  display: flex;
-  gap: calc(14px * var(--s));
-  margin: 0;
-  padding: calc(10px * var(--s)) calc(16px * var(--s));
-  border: 1px solid #00ff41;
-  background: rgb(0 10 2 / 0.85);
-  color: #00ff41;
-  font-size: 0.625rem;
-  white-space: nowrap;
-}
-
-.matrix-note span + span {
-  color: #7fbf8c;
-}
-
-@media (max-width: 640px) {
-  .matrix-note {
-    left: calc(16px * var(--s));
-    right: calc(16px * var(--s));
-    translate: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    white-space: normal;
-    text-align: center;
   }
 }
 
