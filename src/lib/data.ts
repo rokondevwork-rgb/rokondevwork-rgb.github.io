@@ -315,8 +315,8 @@ export const ROLES = [
     built: [
       { name: "Trading Bot", what: "Automatic trading in real time" },
       { name: "Telegram Bot", what: "Real-time news and automatic trade alerts" },
-      { name: "History Telling Bot", what: "Turns a short description into a long history" },
-      { name: "HisToo", what: "Windows desktop software that makes history with AI" },
+      { name: "Story Telling Bot", what: "Turns a short description into a long story" },
+      { name: "HisToo", what: "Windows desktop software that makes stories with AI" },
     ] as Built[],
   },
   {
@@ -343,7 +343,7 @@ export const ROLES = [
       { name: "ConvaterPro", what: "Document conversion management system", href: "/projects/convaterpro/" },
       { name: "Portfolio", what: "This website", href: "/projects/portfolio-website/" },
       { name: "Helio", what: "Review and rating system" },
-      { name: "Note Book", what: "Notebook app" },
+      { name: "Note Book", what: "Personal app for saving private notes" },
       { name: "PMS", what: "Property management system", href: "/projects/property-management-system/" },
       { name: "Bolla", what: "Cyber security software that finds bugs in a system" },
     ] as Built[],
@@ -361,7 +361,7 @@ export const EDUCATION_LIST = [
 
 /** Built while studying, shown beside the education list. */
 export const EDUCATION_BUILT: Built[] = [
-  { name: "Resto AI", what: "AI automation for restaurants: sees the guests and gets their order ready automatically" },
+  { name: "Resto AI", what: "AI automation for restaurants: sees the guests and makes their order voucher automatically" },
   { name: "PMS", what: "POS (point of sale) management system" },
 ];
 
