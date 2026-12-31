@@ -2,6 +2,7 @@
 title: "Day 7: AI Technologies — Tokens, Embeddings and Vector Databases, and How RAG Works"
 description: "The plumbing behind modern AI apps: why tokens decide what an AI costs and how much it can read, how embeddings turn meaning into lists of numbers, and how vector databases search millions of them in milliseconds, with word vectors and a vector index built in Python. Then a step-by-step guide to RAG, retrieval-augmented generation: how an LLM answers from your own documents, how to chunk, retrieve and prompt, how to measure it, and what goes wrong, with a working mini RAG pipeline."
 pubDate: 2026-12-31T09:00:00+06:00
+category: ai-series
 tags: ["AI", "Embeddings", "Vector Databases", "RAG", "Beginners", "Python"]
 draft: false
 ---

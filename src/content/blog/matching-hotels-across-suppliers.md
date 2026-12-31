@@ -2,6 +2,7 @@
 title: "Matching 19 Million Hotels: How InnHoSel Finds the Same Hotel Across 29 Suppliers"
 description: "The same hotel arrives from dozens of suppliers with different IDs, names and addresses. How candidate search, a match score and a human review queue map them to one master ID."
 pubDate: 2026-11-21T14:00:00+06:00
+category: data-engineering
 tags: ["Hotel Mapping", "Python", "Data Quality"]
 draft: false
 ---

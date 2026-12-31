@@ -2,6 +2,7 @@
 title: "Day 4: Deep Learning — How Neural Networks Work, and How Machines Learn Like Humans"
 description: "What deep learning is and why depth matters: how a neural network turns inputs into an answer, why it needs activation functions, and how backpropagation trains it, with a network built and trained from scratch in Python. Then the brain cells that inspired it all, the perceptron that learned from its mistakes, and how far 'learning like humans' really goes."
 pubDate: 2026-12-28T13:30:00+06:00
+category: ai-series
 tags: ["AI", "Deep Learning", "Neural Networks", "Beginners", "Python"]
 draft: false
 ---

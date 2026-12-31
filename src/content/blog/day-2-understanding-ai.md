@@ -2,6 +2,7 @@
 title: "Day 2: Understanding AI — How It Actually Works, and ANI vs AGI vs ASI"
 description: "How artificial intelligence really works, step by step: data as numbers, models, loss, gradient descent, testing, and how ChatGPT predicts the next word. Then the three types of AI, ANI, AGI and ASI, explained and compared. With animated diagrams and tables."
 pubDate: 2026-11-23T16:00:00+06:00
+category: ai-series
 tags: ["AI", "Machine Learning", "Beginners", "AGI"]
 draft: false
 ---

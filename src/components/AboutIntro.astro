@@ -2,7 +2,7 @@
 /**
  * The engineer: taped site photo, the quote, a short story and the title block of facts.
  * On wide screens the facts move into a third column, joined by "On site now": Dhaka's local
- * time against the visitor's own, the current role and the latest field note.
+ * time against the visitor's own, the current role and the latest blog post.
  */
 import { Picture } from "astro:assets";
 import ButtonBirds from "./ButtonBirds.astro";
@@ -89,7 +89,7 @@ const [latest] = await getPublishedPosts();
           {
             latest && (
               <div>
-                <dt class="mono">Latest field note</dt>
+                <dt class="mono">Latest blog post</dt>
                 <dd>
                   <a href={`/blog/${latest.id}/`}>{latest.data.title}</a>
                   <span class="mono pencil">{formatDate(latest.data.pubDate)}</span>

@@ -2,6 +2,7 @@
 title: "Day 6: Large Language Models — What LLMs Are, and How They Understand and Generate Human Language"
 description: "What a large language model really is: a next-token predictor trained on trillions of words, what makes it 'large', how it is turned into a helpful assistant, and what its context window is, with a tiny character-level language model built in Python. Then a step-by-step tour of how models like ChatGPT read and write: tokens, embeddings, attention, Transformer layers and picking the next word, with a tokenizer, an attention calculation and a chat prompt built from scratch."
 pubDate: 2026-12-30T09:00:00+06:00
+category: ai-series
 tags: ["AI", "Large Language Models", "LLM", "Transformers", "Beginners", "Python"]
 draft: false
 ---

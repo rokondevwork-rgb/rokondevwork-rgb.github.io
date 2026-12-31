@@ -2,6 +2,7 @@
 title: "Test Email Without Spamming Anyone: MailHog, Celery and FastAPI"
 description: "Catch every email your app sends during development: MailHog as a fake SMTP server, Celery to send in the background, and FastAPI on top. Plus how to check emails in automated tests."
 pubDate: 2026-11-21T10:00:00+06:00
+category: backend-apis
 tags: ["FastAPI", "Celery", "Docker", "Email"]
 draft: false
 ---

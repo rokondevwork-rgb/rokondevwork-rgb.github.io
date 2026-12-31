@@ -1,6 +1,7 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { CATEGORY_IDS } from "./lib/categories";
 
 const blog = defineCollection({
   loader: glob({ pattern: "**/*.md", base: "./src/content/blog" }),
@@ -8,6 +9,8 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     pubDate: z.coerce.date(),
+    /** Which blog tab the post sits under. The names are in src/lib/categories.ts. */
+    category: z.enum(CATEGORY_IDS).optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),

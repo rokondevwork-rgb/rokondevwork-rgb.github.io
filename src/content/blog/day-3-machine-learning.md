@@ -2,6 +2,7 @@
 title: "Day 3: Machine Learning — How Machines Learn, and Supervised vs Unsupervised vs Reinforcement Learning"
 description: "What machine learning is and how a machine actually learns: Mitchell's definition, features and labels, two learners worked through by hand, and how to tell whether a model really learned. Then the three types, supervised, unsupervised and reinforcement learning, with real Python examples, animated diagrams and comparison tables."
 pubDate: 2026-11-24T11:00:00+06:00
+category: ai-series
 tags: ["AI", "Machine Learning", "Beginners", "Supervised Learning", "Reinforcement Learning"]
 draft: false
 ---

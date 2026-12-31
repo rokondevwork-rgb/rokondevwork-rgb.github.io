@@ -18,7 +18,7 @@ export const PROJECT_FILTERS = ["FastAPI", "Django", "MySQL", "PostgreSQL", "Rea
 
 // Blog index page details.
 export const BLOG = {
-  description: "Notes on Python, FastAPI, MySQL, and building data pipelines.",
+  description: "AI explained from zero, and how I build backends and data pipelines.",
 };
 
 // Public contact details. The number is shown on purpose, for WhatsApp, on the contact page.

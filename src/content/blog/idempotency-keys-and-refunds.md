@@ -2,6 +2,7 @@
 title: "Never Charge Twice: Idempotency Keys and Point Refunds in a Paid API"
 description: "A script retries, the same conversion arrives twice, and the customer pays twice. How an Idempotency-Key header, a hold on the points and a refund on failure keep a paid API fair."
 pubDate: 2026-11-21T13:00:00+06:00
+category: backend-apis
 tags: ["FastAPI", "API Design", "SQLAlchemy"]
 draft: false
 ---

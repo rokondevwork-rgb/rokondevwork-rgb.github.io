@@ -1,0 +1,107 @@
+---
+/**
+ * The blog's front page, and each category's page. Category tabs are plain links, so every
+ * category has an address to share. The front page leads with the newest post; the AI series
+ * shows its ten days, open or still coming.
+ */
+import Base from "../layouts/Base.astro";
+import Register from "./Register.astro";
+import { BLOG } from "../consts";
+import { AI_SERIES, CATEGORIES, categoryById, categoryOf, countIn, dayOf, postsIn, shortTitle, type Category } from "../lib/blog";
+import { getPublishedPosts } from "../lib/content";
+import { formatDate } from "../lib/format";
+
+interface Props {
+  /** Leave out for the front page with every post. */
+  category?: Category;
+}
+
+const { category } = Astro.props;
+const posts = await getPublishedPosts();
+const [newest, ...rest] = posts;
+const listed = category ? postsIn(posts, category.id) : rest;
+
+const lead = !category && newest ? { ...shortTitle(newest), day: dayOf(newest), category: categoryById(categoryOf(newest)) } : undefined;
+const days = AI_SERIES.map((topic, k) => ({ n: k + 1, topic, post: posts.find((post) => dayOf(post) === k + 1) }));
+const isSeries = category?.id === "ai-series";
+
+const tabs = [
+  { name: "All", href: "/blog/", count: posts.length, tone: "var(--ink)", current: !category },
+  ...CATEGORIES.map((c) => ({ name: c.name, href: `/blog/category/${c.id}/`, count: countIn(posts, c.id), tone: c.tone, current: c.id === category?.id })),
+].filter((tab) => tab.count > 0 || tab.current);
+---
+
+<Base
+  title={category ? `${category.name} | Blog` : "Blog"}
+  sheet={category ? `Sheet BL · ${category.name}` : "Sheet BL · Blog"}
+  description={category?.about ?? BLOG.description}
+>
+  <div class="sheet" style="--tone: var(--h-indigo)">
+    <div class="sheet-title blog-title">
+      <h1 class="sign">Blog{category && <span class="visually-hidden">: {category.name}</span>}</h1>
+      <p class="serif"><span class="reveal">{category?.about ?? BLOG.description}</span></p>
+    </div>
+
+    <nav class="blog-tabs mono" aria-label="Blog categories">
+      {
+        tabs.map((tab) => (
+          <a href={tab.href} style={`--tone: ${tab.tone}`} aria-current={tab.current ? "page" : undefined}>
+            {tab.name} <span>{tab.count}<span class="visually-hidden"> {tab.count === 1 ? "post" : "posts"}</span></span>
+          </a>
+        ))
+      }
+    </nav>
+
+    {
+      lead && newest && (
+        <article class="blog-lead" style={lead.category && `--tone: ${lead.category.tone}`}>
+          <div class="blog-lead-side">
+            <p class="mono">Newest · {formatDate(newest.data.pubDate)}</p>
+            <p class="sign" aria-hidden="true">{lead.day ? `Day ${lead.day}` : "New"}</p>
+          </div>
+          <div class="blog-lead-body">
+            {lead.category && <p class="mono blog-lead-cat">{lead.category.name}</p>}
+            <h2 class="serif"><a href={`/blog/${newest.id}/`}>{lead.heading}</a></h2>
+            <p>{lead.line}</p>
+            <span class="blog-lead-more" aria-hidden="true">Read the post</span>
+          </div>
+        </article>
+      )
+    }
+
+    {
+      isSeries && (
+        <section class="blog-days" style={`--tone: ${category.tone}`} aria-labelledby="days-title">
+          <div class="blog-days-head">
+            <h2 class="serif" id="days-title">AI in {AI_SERIES.length} days, in order</h2>
+            <p class="mono pencil">{days.filter((day) => day.post).length} of {AI_SERIES.length} published</p>
+          </div>
+          <ol role="list">
+            {days.map(({ n, topic, post }) => {
+              const Box = post ? "a" : "div";
+              return (
+                <li>
+                  <Box class="blog-day" href={post && `/blog/${post.id}/`}>
+                    <span class="sign">Day {n}</span>
+                    <span>{topic}{!post && " (coming)"}</span>
+                  </Box>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )
+    }
+
+    {
+      listed.length > 0 ? (
+        <section>
+          <h2 class="mono blog-list-title">{isSeries ? "Start with Day 1" : category ? "Newest first" : "More posts, newest first"}</h2>
+          <Register posts={listed} />
+        </section>
+      ) : (
+        !newest && <p>No posts yet.</p>
+      )
+    }
+  </div>
+</Base>

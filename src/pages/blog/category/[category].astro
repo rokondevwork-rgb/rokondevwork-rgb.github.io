@@ -1,0 +1,16 @@
+---
+import BlogIndex from "../../../components/BlogIndex.astro";
+import { CATEGORIES, type Category } from "../../../lib/blog";
+
+export function getStaticPaths() {
+  return CATEGORIES.map((category) => ({ params: { category: category.id }, props: { category } }));
+}
+
+interface Props {
+  category: Category;
+}
+
+const { category } = Astro.props;
+---
+
+<BlogIndex category={category} />

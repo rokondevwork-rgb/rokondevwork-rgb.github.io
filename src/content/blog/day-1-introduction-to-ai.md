@@ -2,6 +2,7 @@
 title: "Day 1: Introduction to AI — What It Is and How It Got Here"
 description: "A beginner's guide to artificial intelligence: what AI is, how it differs from normal programming, the main types of AI, and its history from Alan Turing in 1950 to ChatGPT and today. With animated diagrams and comparison tables."
 pubDate: 2026-11-23T10:00:00+06:00
+category: ai-series
 tags: ["AI", "Machine Learning", "Beginners", "AI History"]
 draft: false
 ---

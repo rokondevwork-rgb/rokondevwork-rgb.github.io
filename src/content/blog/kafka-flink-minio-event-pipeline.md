@@ -2,6 +2,7 @@
 title: "From Kafka to Flink to MinIO: An Event Pipeline That Runs on Your Laptop"
 description: "Build a small streaming pipeline with Docker Compose: FastAPI publishes supplier updates to Kafka, Flink SQL cleans them as they arrive, and the results land as files in MinIO."
 pubDate: 2026-11-21T11:00:00+06:00
+category: data-engineering
 tags: ["Kafka", "Apache Flink", "MinIO", "Docker"]
 draft: false
 ---

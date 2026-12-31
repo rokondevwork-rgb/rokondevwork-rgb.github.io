@@ -4710,7 +4710,7 @@ button {
   align-self: center;
 }
 
-/* Long-form text: case-study bodies and field notes */
+/* Long-form text: case-study bodies and blog posts */
 .prose {
   max-width: 68ch;
 }
@@ -4945,7 +4945,171 @@ button {
   color: var(--signal);
 }
 
-/* Field notes: a drawing register */
+/* Blog: category tabs, the newest post, the AI series' ten days, and the list of posts */
+.blog-title {
+  margin-bottom: calc(36px * var(--s));
+}
+
+.blog-title p.serif {
+  text-wrap: balance;
+}
+
+.blog-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8px * var(--s));
+  margin-bottom: calc(44px * var(--s));
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.blog-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: max(44px, calc(48px * var(--s)));
+  padding: 0 calc(16px * var(--s));
+  border: 1px solid var(--tone);
+  color: var(--tone);
+  text-decoration: none;
+}
+
+.blog-tabs a > span {
+  font-weight: 600;
+}
+
+.blog-tabs a:hover,
+.blog-tabs a[aria-current] {
+  background: var(--tone);
+  color: var(--paper);
+}
+
+.blog-lead {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  margin-bottom: calc(52px * var(--s));
+  border: 1px solid var(--ink);
+  background: var(--vellum);
+}
+
+.blog-lead-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(24px * var(--s));
+  padding: calc(26px * var(--s));
+  background: var(--tone, var(--ink));
+  color: var(--paper);
+}
+
+.blog-lead-side .sign {
+  font-size: clamp(4.5rem, 3rem + 4vw, 7.5rem);
+}
+
+.blog-lead-body {
+  display: grid;
+  gap: calc(12px * var(--s));
+  align-content: start;
+  padding: calc(26px * var(--s)) calc(32px * var(--s));
+}
+
+.blog-lead-body h2 {
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+  line-height: 1.06;
+}
+
+.blog-lead-body h2 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+/* The whole card opens the post. */
+.blog-lead-body h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.blog-lead-cat {
+  color: var(--tone);
+}
+
+.blog-lead-more {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.blog-lead:hover .blog-lead-more {
+  color: var(--signal-text);
+}
+
+.blog-days {
+  margin-bottom: calc(52px * var(--s));
+}
+
+.blog-days-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(6px * var(--s)) calc(24px * var(--s));
+  margin-bottom: calc(18px * var(--s));
+}
+
+.blog-days-head h2 {
+  font-size: 2.5rem;
+  line-height: 1.05;
+}
+
+.blog-days ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(8px * var(--s));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blog-day {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(12px * var(--s));
+  height: 100%;
+  min-height: calc(120px * var(--s));
+  padding: calc(14px * var(--s));
+  border: 1px dashed var(--tone);
+  color: var(--tone);
+  font-size: 1.0625rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.blog-day .sign {
+  font-size: 2.25rem;
+}
+
+a.blog-day {
+  border-style: solid;
+  background: var(--tone);
+  color: var(--paper);
+}
+
+a.blog-day:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.blog-list-title {
+  padding-bottom: calc(12px * var(--s));
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .register {
   margin: 0;
   padding: 0;
@@ -4960,12 +5124,36 @@ button {
 .register article {
   position: relative;
   display: grid;
-  grid-template-columns: calc(110px * var(--s)) calc(150px * var(--s)) minmax(0, 1fr);
+  grid-template-columns: calc(230px * var(--s)) minmax(0, 1fr);
   gap: calc(24px * var(--s));
-  padding: calc(24px * var(--s)) 0;
+  padding: calc(20px * var(--s)) 0;
 }
 
-.register h2,
+.register .register-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding-top: calc(6px * var(--s));
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.register-cat {
+  color: var(--tone);
+  font-weight: 600;
+}
+
+.register-cat::before {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.7em;
+  background: currentColor;
+}
+
 .register h3 {
   font-family: var(--font-serif), serif;
   font-weight: 400;
@@ -4973,20 +5161,17 @@ button {
   line-height: 1.1;
 }
 
-.register h2 a,
 .register h3 a {
   color: var(--ink);
   text-decoration: none;
 }
 
-.register h2 a::after,
 .register h3 a::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.register article:hover h2 a,
 .register article:hover h3 a {
   color: var(--signal-text);
 }
@@ -4994,7 +5179,7 @@ button {
 .register p {
   margin-top: calc(6px * var(--s));
   color: var(--pencil);
-  max-width: 62ch;
+  max-width: 72ch;
 }
 
 .post-head {
@@ -5172,14 +5357,14 @@ button {
   }
 }
 
-/* A field note reads as one column in the middle of the sheet. The heading takes the text's
+/* A blog post reads as one column in the middle of the sheet. The heading takes the text's
    width, so its left edge lines up with the paragraphs below it. */
 .sheet--post > * {
   max-width: 68ch;
   margin-inline: auto;
 }
 
-/* Figures in a field note: inline SVG drawings written straight into the Markdown. They follow
+/* Figures in a blog post: inline SVG drawings written straight into the Markdown. They follow
    the theme through the colour tokens. With motion allowed they animate (and pause off screen,
    see the post page script); with reduced motion each one is a still drawing that reads on its
    own. On a phone the drawing scrolls sideways rather than shrinking its labels to nothing. */
@@ -7378,6 +7563,14 @@ button {
   .register article {
     grid-template-columns: minmax(0, 1fr);
     gap: calc(6px * var(--s));
+  }
+
+  .blog-lead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blog-days ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .radio li {

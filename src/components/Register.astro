@@ -1,39 +1,40 @@
 ---
-/** Field notes listed like a drawing register: sheet number, date, title and a line about it. */
+/** Blog posts as a list: category and date on the left, title and a line about it on the right. */
 import type { CollectionEntry } from "astro:content";
+import { categoryById, categoryOf, shortTitle } from "../lib/blog";
 import { formatDate } from "../lib/format";
 
 interface Props {
   posts: CollectionEntry<"blog">[];
-  /** Keeps the heading outline correct: 2 under a page h1, 3 under a section h2. */
-  headingLevel?: 2 | 3;
 }
 
-const { posts, headingLevel = 2 } = Astro.props;
-const Heading = `h${headingLevel}` as const;
+const { posts } = Astro.props;
 ---
 
 <ol class="register" role="list">
   {
-    posts.map((post, i) => (
-      <li>
-        <article>
-          <span class="mono pencil">FN-{String(posts.length - i).padStart(2, "0")}</span>
-          <time class="mono" datetime={post.data.pubDate.toISOString()}>
-            {formatDate(post.data.pubDate)}
-          </time>
-          <div>
-            <Heading>
-              <a href={`/blog/${post.id}/`}>{post.data.title}</a>
-              {post.data.draft && " (draft)"}
-            </Heading>
-            <p>{post.data.description}</p>
-            {post.data.tags.length > 0 && (
-              <p class="mono" style="color: var(--teal)">{post.data.tags.join(" · ")}</p>
-            )}
-          </div>
-        </article>
-      </li>
-    ))
+    posts.map((post) => {
+      const category = categoryById(categoryOf(post));
+      const { heading, line } = shortTitle(post);
+      return (
+        <li>
+          <article style={category && `--tone: ${category.tone}`}>
+            <p class="register-meta mono">
+              {category && <span class="register-cat">{category.name}</span>}
+              <time class="pencil" datetime={post.data.pubDate.toISOString()}>
+                {formatDate(post.data.pubDate)}
+              </time>
+            </p>
+            <div>
+              <h3>
+                <a href={`/blog/${post.id}/`}>{heading}</a>
+                {post.data.draft && " (draft)"}
+              </h3>
+              <p>{line}</p>
+            </div>
+          </article>
+        </li>
+      );
+    })
   }
 </ol>

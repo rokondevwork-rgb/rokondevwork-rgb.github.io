@@ -2,6 +2,7 @@
 title: "Supplier Data Is Messy: Cleaning Hotel Data on the Way In"
 description: "Star ratings like \"4*\", names in ALL CAPS and coordinates that are not numbers. How I validate and normalise supplier hotel data with Pydantic before it reaches the database."
 pubDate: 2026-11-21T12:00:00+06:00
+category: data-engineering
 tags: ["Python", "Pydantic", "Data Quality"]
 draft: false
 ---

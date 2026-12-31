@@ -4,6 +4,7 @@ import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import PostViews from "../../components/PostViews.astro";
 import ReadAloud from "../../components/ReadAloud.astro";
+import { categoryById, categoryOf } from "../../lib/blog";
 import { getPublishedPosts } from "../../lib/content";
 import { formatDate } from "../../lib/format";
 
@@ -18,17 +19,19 @@ interface Props {
 
 const { post } = Astro.props;
 const { title, description, pubDate, tags } = post.data;
+const category = categoryById(categoryOf(post));
 const { Content } = await render(post);
 ---
 
-<Base title={title} description={description} type="article" publishedDate={pubDate} sheet="Sheet FN · Field notes">
+<Base title={title} description={description} type="article" publishedDate={pubDate} sheet="Sheet BL · Blog">
   <article class="sheet sheet--post" style="--tone: var(--h-indigo)">
     <header class="post-head">
-      <a class="mono ico" href="/blog/" style="color: var(--ink); text-decoration: none; min-height: 44px"><Icon name="left" /> All Field Notes</a>
+      <a class="mono ico" href="/blog/" style="color: var(--ink); text-decoration: none; min-height: 44px"><Icon name="left" /> All blog posts</a>
       <h1>{title}</h1>
       <p class="mono pencil">
         <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
         <PostViews />
+        {category && <> · <a href={`/blog/category/${category.id}/`} style={`color: ${category.tone}`}>{category.name}</a></>}
         {tags.length > 0 && <span style="color: var(--teal)"> · {tags.join(" · ")}</span>}
       </p>
       <ReadAloud />
@@ -40,7 +43,7 @@ const { Content } = await render(post);
 </Base>
 
 <script>
-  // Animated figures in a field note run only while they are on screen.
+  // Animated figures in a blog post run only while they are on screen.
   const figures = document.querySelectorAll<HTMLElement>(".prose .fig");
   if (figures.length && "IntersectionObserver" in window) {
     const watch = new IntersectionObserver((entries) => {

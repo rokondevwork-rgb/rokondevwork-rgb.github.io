@@ -2,6 +2,7 @@
 title: "Day 5: Generative AI — How AI Creates Text, Images and Code, and How It Differs from Traditional AI"
 description: "What generative AI is and how it works: how a model learns the patterns in millions of examples and then makes something new, one word, one denoising step or one line of code at a time, with a text generator, a temperature dial and a digit generator built in Python. Then how generative AI differs from the traditional AI that sorts, scores and predicts, where each one fits, and how they work together."
 pubDate: 2026-12-29T09:00:00+06:00
+category: ai-series
 tags: ["AI", "Generative AI", "Machine Learning", "Beginners", "Python"]
 draft: false
 ---

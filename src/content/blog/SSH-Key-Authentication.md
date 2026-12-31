@@ -2,6 +2,7 @@
 title: "SSH Key Authentication & Secure Remote Server Connection"
 description: "How SSH key authentication works: generating keys, authorized_keys, the login flow, and best practices for secure server access."
 pubDate: 2026-10-08
+category: devops-security
 tags: ["SSH", "Linux", "Security"]
 draft: false
 ---
