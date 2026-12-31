@@ -1,9 +1,9 @@
 ---
 /**
  * Two small birds that fly in, one after the other, and land on the button this sits inside.
- * They live inside the link, so they ride along when it lifts on hover or the page scrolls.
- * They fly once per page load, when the button is fully on screen. With reduced motion they
- * are simply sitting there. Purely decorative: hidden from assistive tech, never clickable.
+ * They live inside the link, so they ride along when it lifts on hover. Scroll away and they
+ * take off; come back to the button and they fly in again. With reduced motion they simply
+ * sit there. Purely decorative: hidden from assistive tech, never clickable.
  */
 const birds = [
   { from: "left", colour: "var(--signal)", seat: "14%" },
@@ -34,40 +34,88 @@ const birds = [
 
   if (button) {
     const FLIGHT = 2200;
+    const ESCAPE = 1300;
     const GAP = 2000; // the second bird sets off only once the first is about to land
+    const STARTLE = 40; // px of scrolling that sends them off
+    const SETTLED = 160; // ms without scrolling before the page counts as still
+    const STEPS = 30;
     const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-    const fly = (bird: HTMLElement) => {
-      if (still.matches) {
-        bird.classList.add("is-sitting");
-        return;
-      }
+    let here = false;
+    let restY = 0; // where the page stood when they were called in
+    let lastY = scrollY; // where it stood at the previous scroll event
+    let clearAt = 0; // when the last bird to leave is out of sight
+    let settle = 0;
+    let calls: number[] = [];
+
+    /** A curved path between two points through one high point, as `translate` keyframes. */
+    const curve = (from: [number, number], mid: [number, number], to: [number, number], ease: (t: number) => number, flutter: (t: number) => number) =>
+      Array.from({ length: STEPS + 1 }, (_, k) => {
+        const t = k / STEPS;
+        const e = ease(t);
+        const at = (axis: 0 | 1) => (1 - e) ** 2 * from[axis] + 2 * (1 - e) * e * mid[axis] + e * e * to[axis];
+        return { translate: `${at(0)}px ${at(1) + Math.sin(t * 14) * 8 * flutter(t)}px` };
+      });
+
+    const flyIn = (bird: HTMLElement) => {
       // Everything is measured from the bird's seat, so (0, 0) is always "landed".
       const seat = bird.getBoundingClientRect();
       const fromLeft = bird.dataset.bird === "left";
-      const x0 = fromLeft ? -seat.width - 20 - seat.left : innerWidth + 20 - seat.left;
-      const y0 = innerHeight * (fromLeft ? 0.25 : 0.12) - seat.top;
-      const top = Math.min(y0, 0) - 60; // highest point of the curve
-      const steps = 30;
-      const path = Array.from({ length: steps + 1 }, (_, k) => {
-        const t = k / steps;
-        const e = 1 - (1 - t) ** 1.8; // slows down as it lands
-        const x = (1 - e) ** 2 * x0 + (1 - e) * e * x0;
-        const y = (1 - e) ** 2 * y0 + 2 * (1 - e) * e * top + Math.sin(t * 14) * 8 * (1 - t);
-        return { translate: `${x}px ${y}px` };
-      });
+      const x = fromLeft ? -seat.width - 20 - seat.left : innerWidth + 20 - seat.left;
+      const y = innerHeight * (fromLeft ? 0.25 : 0.12) - seat.top;
+      const path = curve([x, y], [x / 2, Math.min(y, 0) - 60], [0, 0], (t) => 1 - (1 - t) ** 1.8, (t) => 1 - t);
       bird.classList.add("is-flying");
       bird.animate(path, FLIGHT).onfinish = () => bird.classList.replace("is-flying", "is-sitting");
     };
 
-    const watch = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        watch.disconnect();
-        birds.forEach((bird, k) => window.setTimeout(() => fly(bird), still.matches ? 0 : 400 + k * GAP));
-      },
-      { threshold: 1 },
-    );
-    watch.observe(button);
+    /** The bird leaves as a copy pinned to the window, so the page can scroll away beneath it. */
+    const flyOff = (bird: HTMLElement, k: number) => {
+      const seen = bird.matches(".is-flying, .is-sitting");
+      const now = bird.getBoundingClientRect();
+      // Start from where the bird was last seen, even if the page has just jumped a whole floor.
+      const from = { left: now.left, top: now.top + scrollY - lastY, width: now.width };
+      bird.getAnimations().forEach((a) => a.cancel());
+      bird.classList.remove("is-flying", "is-sitting");
+      if (!seen) return;
+      const copy = bird.cloneNode(true) as HTMLElement;
+      copy.classList.add("is-flying", "is-leaving");
+      copy.style.left = `${from.left}px`;
+      copy.style.top = `${from.top}px`;
+      document.body.append(copy);
+      const x = bird.dataset.bird === "left" ? -from.width - 20 - from.left : innerWidth + 20 - from.left;
+      const y = innerHeight * 0.08 - from.top;
+      const path = curve([0, 0], [x * 0.25, y * 0.8], [x, y], (t) => t ** 1.4, (t) => t * (1 - t));
+      copy.animate(path, { duration: ESCAPE + k * 200, fill: "forwards" }).onfinish = () => copy.remove();
+      clearAt = performance.now() + ESCAPE + k * 200;
+    };
+
+    const leave = () => {
+      here = false;
+      calls.forEach(clearTimeout);
+      birds.forEach(flyOff);
+    };
+
+    const arrive = () => {
+      const r = button.getBoundingClientRect();
+      if (here || !r.height || r.top < 0 || r.bottom > innerHeight) return;
+      here = true;
+      restY = scrollY;
+      const wait = Math.max(300, clearAt - performance.now());
+      calls = birds.map((bird, k) => window.setTimeout(() => flyIn(bird), wait + k * GAP));
+    };
+
+    if (still.matches) {
+      birds.forEach((bird) => bird.classList.add("is-sitting"));
+    } else {
+      const wake = () => {
+        if (here && Math.abs(scrollY - restY) > STARTLE) leave();
+        lastY = scrollY;
+        clearTimeout(settle);
+        settle = window.setTimeout(arrive, SETTLED);
+      };
+      addEventListener("scroll", wake, { passive: true });
+      addEventListener("resize", wake, { passive: true });
+      wake();
+    }
   }
 </script>
