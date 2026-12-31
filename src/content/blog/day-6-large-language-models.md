@@ -1046,4 +1046,4 @@ Click a question to see the answer.
 
 ---
 
-**Next: Day 7 – AI Technologies**, coming tomorrow: tokens, embeddings and vector databases in more depth, and how RAG lets an LLM answer from your own documents.
+**Next: [Day 7: AI Technologies](/blog/day-7-ai-technologies/).** Tokens, embeddings and vector databases in more depth, and how RAG lets an LLM answer from your own documents.
