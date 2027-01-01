@@ -38,6 +38,15 @@ export function postsIn(posts: Post[], id: CategoryId): Post[] {
 
 export const countIn = (posts: Post[], id: CategoryId) => posts.filter((post) => categoryOf(post) === id).length;
 
+/** The posts either side of this one in its category, oldest to newest, and its place among them. */
+export function neighboursOf(posts: Post[], post: Post) {
+  const id = categoryOf(post);
+  const own = id ? postsIn(posts, id) : [];
+  const ordered = id === "ai-series" ? own : [...own].reverse();
+  const at = ordered.findIndex((other) => other.id === post.id);
+  return { previous: ordered[at - 1], next: at < 0 ? undefined : ordered[at + 1], place: at + 1, total: ordered.length };
+}
+
 /**
  * Listing text from a full title: "Day 7: AI Technologies — Tokens and RAG" gives the heading
  * "Day 7: AI Technologies" and the line "Tokens and RAG". Titles without a second half use
