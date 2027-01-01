@@ -10187,8 +10187,7 @@ a.post-bar-link:hover {
 
 .post-bar-read[hidden],
 .read-open[hidden],
-.read-bar[hidden],
-.read-lens[hidden] {
+.read-bar[hidden] {
   display: none;
 }
 
@@ -10422,11 +10421,6 @@ a.post-card--next:hover {
   cursor: pointer;
 }
 
-.read-bar button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
 /* Not on touch, where a tapped button would stay dark. */
 @media (hover: hover) {
   .read-bar button:hover:not(:disabled) {
@@ -10449,61 +10443,6 @@ a.post-card--next:hover {
   display: flex;
   justify-self: end;
   gap: 8px;
-}
-
-/* The glass follows a mouse, so it is only offered where there is one. */
-@media not ((hover: hover) and (pointer: fine)) {
-  .read-bar .read-bar-glass {
-    display: none;
-  }
-}
-
-[data-read-glass] .sheet--post {
-  cursor: none;
-}
-
-[data-read-glass] .sheet--post :is(a, button, summary) {
-  cursor: pointer;
-}
-
-.read-lens {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 40;
-  width: min(880px, 90vw);
-  height: 200px;
-  pointer-events: none;
-}
-
-.read-lens-glass {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border: 8px solid var(--ink);
-  border-radius: 100px;
-  background: var(--paper);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
-}
-
-/* Lines the copy up with the box's outer edge, which is what the script measures from. */
-.read-lens-page {
-  position: absolute;
-  top: -8px;
-  left: -8px;
-  transform-origin: 0 0;
-}
-
-.read-lens-handle {
-  position: absolute;
-  top: calc(100% - 46px);
-  left: calc(100% - 44px);
-  width: 130px;
-  height: 22px;
-  border-radius: 11px;
-  background: var(--h-clay);
-  transform: rotate(45deg);
-  transform-origin: 0 50%;
 }
 
 @media (max-width: 1199px) {
