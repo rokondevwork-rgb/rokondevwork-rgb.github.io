@@ -1,0 +1,138 @@
+---
+/**
+ * The way from one post to the next, inside a post.
+ * - "bar": a slim bar that stays at the top while the post scrolls: the previous post, where you
+ *   are in the category, full-page reading, the next post, and a line showing how far you've read.
+ * - "end": big cards after the post, and the ten days of the AI series.
+ * Neighbours come from the post's own category, oldest to newest, so "next" is the newer post.
+ */
+import type { CollectionEntry } from "astro:content";
+import Icon from "./Icon.astro";
+import { AI_SERIES, categoryById, categoryOf, dayOf, neighboursOf, shortTitle } from "../lib/blog";
+
+type Post = CollectionEntry<"blog">;
+interface Props {
+  post: Post;
+  posts: Post[];
+  mode: "bar" | "end";
+}
+
+const { post, posts, mode } = Astro.props;
+const category = categoryById(categoryOf(post));
+const { previous, next, place, total } = neighboursOf(posts, post);
+const day = dayOf(post);
+const coming = day && !next ? AI_SERIES[day] : undefined; // tomorrow's topic, still to be written
+const where = day ? `Day ${day} of ${AI_SERIES.length}` : category ? `${place} of ${total}` : "";
+const categoryHref = category && `/blog/category/${category.id}/`;
+
+const short = (p: Post, word: string) => (dayOf(p) ? `Day ${dayOf(p)}` : word);
+/** "Day 7" and "AI Technologies" apart, for the big card. */
+const parts = (p: Post) => {
+  const { heading, line } = shortTitle(p);
+  return { day: dayOf(p), name: dayOf(p) ? heading.replace(/^Day \d+:\s*/, "") : heading, line };
+};
+const nextParts = next && parts(next);
+const previousParts = previous && parts(previous);
+const days = day ? AI_SERIES.map((topic, k) => ({ n: k + 1, topic, post: posts.find((p) => dayOf(p) === k + 1) })) : [];
+---
+
+{
+  mode === "bar" ? (
+    <nav class="post-bar mono" style={category && `--tone: ${category.tone}`} aria-label="Previous and next post">
+      <div class="post-bar-row">
+        {previous ? (
+          <a class="post-bar-link" href={`/blog/${previous.id}/`} rel="prev">
+            <Icon name="left" />
+            <span class="post-bar-full">{shortTitle(previous).heading}</span>
+            <span class="post-bar-short">{short(previous, "Previous")}</span>
+          </a>
+        ) : (
+          <a class="post-bar-link" href="/blog/">
+            <Icon name="left" />
+            <span class="post-bar-full">All blog posts</span>
+            <span class="post-bar-short">Blog</span>
+          </a>
+        )}
+        <div class="post-bar-mid">
+          {where && <span class="post-bar-where">{where}</span>}
+          {category && (
+            <a class="post-bar-all" href={categoryHref}>{day ? "All days" : category.name}</a>
+          )}
+          <button type="button" class="post-bar-read" data-read-open aria-label="Read full page" title="Read full page" hidden>
+            <Icon name="glass" size={16} />
+          </button>
+        </div>
+        {next ? (
+          <a class="post-bar-link post-bar-link--next" href={`/blog/${next.id}/`} rel="next">
+            <span class="post-bar-full">{shortTitle(next).heading}</span>
+            <span class="post-bar-short">{short(next, "Next")}</span>
+            <Icon name="right" />
+          </a>
+        ) : coming ? (
+          <span class="post-bar-link post-bar-link--next post-bar-link--soon">
+            <span class="post-bar-full">Day {(day ?? 0) + 1}: {coming} (coming)</span>
+            <span class="post-bar-short">Day {(day ?? 0) + 1} soon</span>
+          </span>
+        ) : (
+          <a class="post-bar-link post-bar-link--next" href="/blog/">
+            <span class="post-bar-full">All blog posts</span>
+            <span class="post-bar-short">Blog</span>
+            <Icon name="right" />
+          </a>
+        )}
+      </div>
+      <div class="post-bar-progress" aria-hidden="true"><span data-read-line /></div>
+    </nav>
+  ) : (
+    <nav class="post-end" style={category && `--tone: ${category.tone}`} aria-label="More posts">
+      {(previous || next || coming) && (
+        <div class:list={["post-end-cards", { "is-single": !previous || !(next || coming) }]}>
+          {previousParts && previous && (
+            <a class="post-card" href={`/blog/${previous.id}/`} rel="prev">
+              <span class="mono post-card-label"><Icon name="left" /> Previous</span>
+              <span class="post-card-text">
+                {previousParts.day && <span class="sign">Day {previousParts.day}</span>}
+                <span class="serif">{previousParts.name}</span>
+              </span>
+            </a>
+          )}
+          {nextParts && next ? (
+            <a class="post-card post-card--next" href={`/blog/${next.id}/`} rel="next">
+              <span class="mono post-card-label">Next, read this <Icon name="right" /></span>
+              <span class="post-card-text">
+                {nextParts.day && <span class="sign">Day {nextParts.day}</span>}
+                <span class="serif">{nextParts.name}</span>
+                <span class="post-card-line">{nextParts.line}</span>
+              </span>
+            </a>
+          ) : coming ? (
+            <div class="post-card post-card--soon">
+              <span class="mono post-card-label">Coming next</span>
+              <span class="post-card-text">
+                <span class="sign">Day {(day ?? 0) + 1}</span>
+                <span class="serif">{coming}</span>
+              </span>
+            </div>
+          ) : null}
+        </div>
+      )}
+      {days.length > 0 && (
+        <ol class="post-days" role="list">
+          {days.map(({ n, topic, post: p }) => (
+            <li>
+              {p ? (
+                <a class="sign" href={`/blog/${p.id}/`} aria-label={`Day ${n}: ${topic}`} title={topic} aria-current={n === day ? "page" : undefined}>{n}</a>
+              ) : (
+                <span class="sign" title={`${topic} (coming)`}>{n}<span class="visually-hidden"> (coming)</span></span>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      <p class="post-end-links mono">
+        {category && <a href={categoryHref}>All {category.name} posts</a>}
+        <a href="/blog/">All blog posts</a>
+      </p>
+    </nav>
+  )
+}

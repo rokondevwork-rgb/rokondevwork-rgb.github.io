@@ -20,7 +20,8 @@ interface Props {
     | "pause"
     | "stop"
     | "back"
-    | "skip";
+    | "skip"
+    | "glass";
   size?: number;
 }
 
@@ -42,6 +43,7 @@ const paths: Record<Props["name"], string> = {
   pause: "M5 2.5v11M11 2.5v11",
   stop: "M3.5 3.5h9v9h-9z",
   back: "M3 2.5v11M13 2.5L6 8l7 5.5z",
+  glass: "M7 2a5 5 0 1 0 0 10a5 5 0 1 0 0-10M10.8 10.8L14.5 14.5",
   skip: "M13 2.5v11M3 2.5L10 8l-7 5.5z",
 };
 ---
