@@ -1175,4 +1175,4 @@ Click a question to see the answer.
 
 ---
 
-**Next: Day 8 – AI Agents**, coming tomorrow: what AI agents are, how they plan and use tools on their own, and how they differ from the chatbots you already know.
+**Next: [Day 8: AI Agents](/blog/day-8-ai-agents/).** What AI agents are, how they plan and use tools on their own, and how they differ from the chatbots you already know.
