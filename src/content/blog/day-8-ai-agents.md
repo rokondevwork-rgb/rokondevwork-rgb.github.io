@@ -1177,4 +1177,4 @@ Click a question to see the answer.
 
 ---
 
-**Next: Day 9 – AI Development**, coming tomorrow: how to build AI applications in Python, and a tour of the frameworks and tools behind them, from TensorFlow and PyTorch to LangChain.
+**Next: [Day 9: AI Development](/blog/day-9-ai-development/).** How to build AI applications in Python, and a tour of the frameworks and tools behind them, from TensorFlow and PyTorch to LangChain.
